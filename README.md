@@ -1,27 +1,17 @@
-<p align="center">
+<div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/volley-lockup-dark.svg">
     <img src="branding/volley-lockup-light.svg" alt="Volley" height="120">
   </picture>
-</p>
 
-<p align="center"><b>Fast, lightweight, fully offline API testing and load testing.</b><br>No accounts. No telemetry. Everything stays on your machine.</p>
+<p><b>Fast, lightweight, fully offline API testing and load testing.</b><br>No accounts. No telemetry. Everything stays on your machine.</p>
+
+</div>
 
 **Volley** is a desktop app for REST API testing and load testing. It is built with Tauri 2 (Rust) and SolidJS.
 
 > A *volley* is many shots released in quick succession, like many concurrent API calls.
 > Our mascot, Zippy, is a small, fast bird that fires them off.
-
-## Branding
-
-| File | Use |
-|---|---|
-| [`branding/volley-icon.svg`](branding/volley-icon.svg) | App icon (source for all platform icons) |
-| [`branding/volley-mark-small.svg`](branding/volley-mark-small.svg) | Face-only mark for 16–32 px (favicon, tray) |
-| [`branding/volley-icon-mono.svg`](branding/volley-icon-mono.svg) | One-colour mark for print and watermarks |
-| [`branding/volley-lockup-light.svg`](branding/volley-lockup-light.svg) / [`dark`](branding/volley-lockup-dark.svg) | Horizontal logo with the word "Volley", for light and dark backgrounds |
-
-Palette: teal `#14B8A6`, amber `#F59E0B`, navy `#0B1B3A`. Platform icons are generated with `cargo tauri icon branding/volley-icon.svg`.
 
 ## Features
 
@@ -94,14 +84,6 @@ cargo run -p volley-testserver -- 8099      # POST /login (user/pass), GET /prot
 ```
 
 Verified by the test suite: peak in-flight never exceeds C; exactly N calls are made; no file repeats unless chosen; counters match stored rows; the token refreshes once under concurrency; import → export → import yields the same collection; exports validate against the official v2.1 JSON schema; secrets are absent from default exports; scripts are never run; a failed import leaves the database unchanged.
-
-## Releasing
-
-Push a tag to build installers for Windows (per-user NSIS installer, no admin rights needed) and Debian-based Linux (`.deb`) on GitHub Actions:
-
-```bash
-git tag v0.1.0 && git push origin v0.1.0
-```
 
 ## Responsible use
 

@@ -1,0 +1,1017 @@
+{
+ "$schema": "http://json-schema.org/draft-04/schema#",
+ "id": "urn:collection-v2.1.0",
+ "type": "object",
+ "properties": {
+  "info": {
+   "$ref": "#/definitions/info"
+  },
+  "item": {
+   "type": "array",
+   "items": {
+    "oneOf": [
+     {
+      "$ref": "#/definitions/item"
+     },
+     {
+      "$ref": "#/definitions/item-group"
+     }
+    ]
+   }
+  },
+  "event": {
+   "$ref": "#/definitions/event-list"
+  },
+  "variable": {
+   "$ref": "#/definitions/variable-list"
+  },
+  "auth": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/definitions/auth"
+    }
+   ]
+  },
+  "protocolProfileBehavior": {
+   "$ref": "#/definitions/protocol-profile-behavior"
+  }
+ },
+ "required": [
+  "info",
+  "item"
+ ],
+ "definitions": {
+  "auth-attribute": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "type": "object",
+   "id": "#/definitions/auth-attribute",
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "value": {},
+    "type": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key"
+   ]
+  },
+  "auth": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "type": "object",
+   "id": "#/definitions/auth",
+   "properties": {
+    "type": {
+     "type": "string",
+     "enum": [
+      "apikey",
+      "awsv4",
+      "basic",
+      "bearer",
+      "digest",
+      "edgegrid",
+      "hawk",
+      "noauth",
+      "oauth1",
+      "oauth2",
+      "ntlm"
+     ]
+    },
+    "noauth": {},
+    "apikey": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "awsv4": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "basic": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "bearer": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "digest": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "edgegrid": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "hawk": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "ntlm": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "oauth1": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    },
+    "oauth2": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/auth-attribute"
+     }
+    }
+   },
+   "required": [
+    "type"
+   ]
+  },
+  "certificate-list": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/certificate-list",
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/certificate"
+   }
+  },
+  "certificate": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/certificate",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "matches": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "key": {
+     "type": "object",
+     "properties": {
+      "src": {}
+     }
+    },
+    "cert": {
+     "type": "object",
+     "properties": {
+      "src": {}
+     }
+    },
+    "passphrase": {
+     "type": "string"
+    }
+   }
+  },
+  "cookie-list": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/cookie-list",
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/cookie"
+   }
+  },
+  "cookie": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "type": "object",
+   "id": "#/definitions/cookie",
+   "properties": {
+    "domain": {
+     "type": "string"
+    },
+    "expires": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "number"
+      }
+     ]
+    },
+    "maxAge": {
+     "type": "string"
+    },
+    "hostOnly": {
+     "type": "boolean"
+    },
+    "httpOnly": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "secure": {
+     "type": "boolean"
+    },
+    "session": {
+     "type": "boolean"
+    },
+    "value": {
+     "type": "string"
+    },
+    "extensions": {
+     "type": "array"
+    }
+   },
+   "required": [
+    "domain",
+    "path"
+   ]
+  },
+  "description": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/description",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "content": {
+       "type": "string"
+      },
+      "type": {
+       "type": "string"
+      },
+      "version": {}
+     }
+    },
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "event-list": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/event-list",
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/event"
+   }
+  },
+  "event": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/event",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "listen": {
+     "type": "string"
+    },
+    "script": {
+     "$ref": "#/definitions/script"
+    },
+    "disabled": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "required": [
+    "listen"
+   ]
+  },
+  "header-list": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/header-list",
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/header"
+   }
+  },
+  "header": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "type": "object",
+   "id": "#/definitions/header",
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    },
+    "disabled": {
+     "type": "boolean",
+     "default": false
+    },
+    "description": {
+     "$ref": "#/definitions/description"
+    }
+   },
+   "required": [
+    "key",
+    "value"
+   ]
+  },
+  "info": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/info",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "$ref": "#/definitions/description"
+    },
+    "version": {
+     "$ref": "#/definitions/version"
+    },
+    "schema": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "schema"
+   ]
+  },
+  "item-group": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/item-group",
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "$ref": "#/definitions/description"
+    },
+    "variable": {
+     "$ref": "#/definitions/variable-list"
+    },
+    "item": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/definitions/item"
+       },
+       {
+        "$ref": "#/definitions/item-group"
+       }
+      ]
+     }
+    },
+    "event": {
+     "$ref": "#/definitions/event-list"
+    },
+    "auth": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/definitions/auth"
+      }
+     ]
+    },
+    "protocolProfileBehavior": {
+     "$ref": "#/definitions/protocol-profile-behavior"
+    }
+   },
+   "required": [
+    "item"
+   ]
+  },
+  "item": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "type": "object",
+   "id": "#/definitions/item",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "$ref": "#/definitions/description"
+    },
+    "variable": {
+     "$ref": "#/definitions/variable-list"
+    },
+    "event": {
+     "$ref": "#/definitions/event-list"
+    },
+    "request": {
+     "$ref": "#/definitions/request"
+    },
+    "response": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/response"
+     }
+    },
+    "protocolProfileBehavior": {
+     "$ref": "#/definitions/protocol-profile-behavior"
+    }
+   },
+   "required": [
+    "request"
+   ]
+  },
+  "protocol-profile-behavior": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "type": "object",
+   "id": "#/definitions/protocol-profile-behavior"
+  },
+  "proxy-config": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/proxy-config",
+   "type": "object",
+   "properties": {
+    "match": {
+     "default": "http+https://*/*",
+     "type": "string"
+    },
+    "host": {
+     "type": "string"
+    },
+    "port": {
+     "type": "integer",
+     "minimum": 0,
+     "default": 8080
+    },
+    "tunnel": {
+     "default": false,
+     "type": "boolean"
+    },
+    "disabled": {
+     "type": "boolean",
+     "default": false
+    }
+   }
+  },
+  "request": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/request",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "url": {
+       "$ref": "#/definitions/url"
+      },
+      "auth": {
+       "oneOf": [
+        {
+         "type": "null"
+        },
+        {
+         "$ref": "#/definitions/auth"
+        }
+       ]
+      },
+      "proxy": {
+       "$ref": "#/definitions/proxy-config"
+      },
+      "certificate": {
+       "$ref": "#/definitions/certificate"
+      },
+      "method": {
+       "anyOf": [
+        {
+         "type": "string",
+         "enum": [
+          "GET",
+          "PUT",
+          "POST",
+          "PATCH",
+          "DELETE",
+          "COPY",
+          "HEAD",
+          "OPTIONS",
+          "LINK",
+          "UNLINK",
+          "PURGE",
+          "LOCK",
+          "UNLOCK",
+          "PROPFIND",
+          "VIEW"
+         ]
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "description": {
+       "$ref": "#/definitions/description"
+      },
+      "header": {
+       "oneOf": [
+        {
+         "$ref": "#/definitions/header-list"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "body": {
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "mode": {
+           "enum": [
+            "raw",
+            "urlencoded",
+            "formdata",
+            "file",
+            "graphql"
+           ]
+          },
+          "raw": {
+           "type": "string"
+          },
+          "urlencoded": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "key": {
+              "type": "string"
+             },
+             "value": {
+              "type": "string"
+             },
+             "disabled": {
+              "type": "boolean",
+              "default": false
+             },
+             "description": {
+              "$ref": "#/definitions/description"
+             }
+            },
+            "required": [
+             "key"
+            ]
+           }
+          },
+          "formdata": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "anyOf": [
+             {
+              "properties": {
+               "key": {
+                "type": "string"
+               },
+               "value": {
+                "type": "string"
+               },
+               "disabled": {
+                "type": "boolean",
+                "default": false
+               },
+               "type": {
+                "type": "string",
+                "enum": [
+                 "text"
+                ]
+               },
+               "contentType": {
+                "type": "string"
+               },
+               "description": {
+                "$ref": "#/definitions/description"
+               }
+              },
+              "required": [
+               "key"
+              ]
+             },
+             {
+              "properties": {
+               "key": {
+                "type": "string"
+               },
+               "src": {
+                "oneOf": [
+                 {
+                  "type": "string"
+                 },
+                 {
+                  "type": "null"
+                 },
+                 {
+                  "type": "array"
+                 }
+                ]
+               },
+               "disabled": {
+                "type": "boolean",
+                "default": false
+               },
+               "type": {
+                "type": "string",
+                "enum": [
+                 "file"
+                ]
+               },
+               "contentType": {
+                "type": "string"
+               },
+               "description": {
+                "$ref": "#/definitions/description"
+               }
+              },
+              "required": [
+               "key"
+              ]
+             }
+            ]
+           }
+          },
+          "file": {
+           "type": "object",
+           "properties": {
+            "src": {
+             "oneOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "null"
+              }
+             ]
+            },
+            "content": {
+             "type": "string"
+            }
+           }
+          },
+          "graphql": {
+           "type": "object"
+          },
+          "options": {
+           "type": "object"
+          },
+          "disabled": {
+           "type": "boolean",
+           "default": false
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "type": "string"
+    }
+   ]
+  },
+  "response": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/response",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "originalRequest": {
+     "$ref": "#/definitions/request"
+    },
+    "responseTime": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "number"
+      }
+     ]
+    },
+    "timings": {
+     "oneOf": [
+      {
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "header": {
+     "oneOf": [
+      {
+       "type": "array",
+       "items": {
+        "oneOf": [
+         {
+          "$ref": "#/definitions/header"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       }
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "cookie": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/cookie"
+     }
+    },
+    "body": {
+     "type": [
+      "null",
+      "string"
+     ]
+    },
+    "status": {
+     "type": "string"
+    },
+    "code": {
+     "type": "integer"
+    }
+   }
+  },
+  "script": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/script",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "exec": {
+     "oneOf": [
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      {
+       "type": "string"
+      }
+     ]
+    },
+    "src": {
+     "$ref": "#/definitions/url"
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  },
+  "url": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/url",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "raw": {
+       "type": "string"
+      },
+      "protocol": {
+       "type": "string"
+      },
+      "host": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       ]
+      },
+      "path": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "array",
+         "items": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "properties": {
+             "type": {
+              "type": "string"
+             },
+             "value": {
+              "type": "string"
+             }
+            }
+           }
+          ]
+         }
+        }
+       ]
+      },
+      "port": {
+       "type": "string"
+      },
+      "query": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "value": {
+          "oneOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "disabled": {
+          "type": "boolean",
+          "default": false
+         },
+         "description": {
+          "$ref": "#/definitions/description"
+         }
+        }
+       }
+      },
+      "hash": {
+       "type": "string"
+      },
+      "variable": {
+       "type": "array",
+       "items": {
+        "$ref": "#/definitions/variable"
+       }
+      }
+     }
+    },
+    {
+     "type": "string"
+    }
+   ]
+  },
+  "variable-list": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/variable-list",
+   "type": "array",
+   "items": {
+    "$ref": "#/definitions/variable"
+   }
+  },
+  "variable": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/variable",
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "value": {},
+    "type": {
+     "type": "string",
+     "enum": [
+      "string",
+      "boolean",
+      "any",
+      "number"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "description": {
+     "$ref": "#/definitions/description"
+    },
+    "system": {
+     "type": "boolean",
+     "default": false
+    },
+    "disabled": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "anyOf": [
+    {
+     "required": [
+      "id"
+     ]
+    },
+    {
+     "required": [
+      "key"
+     ]
+    },
+    {
+     "required": [
+      "id",
+      "key"
+     ]
+    }
+   ]
+  },
+  "version": {
+   "$schema": "http://json-schema.org/draft-04/schema#",
+   "id": "#/definitions/version",
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "major": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "minor": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "patch": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "identifier": {
+       "type": "string",
+       "maxLength": 10
+      },
+      "meta": {}
+     },
+     "required": [
+      "major",
+      "minor",
+      "patch"
+     ]
+    },
+    {
+     "type": "string"
+    }
+   ]
+  }
+ }
+}

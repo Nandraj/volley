@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/storage", "crates/load", "crates/testserver", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Volley contributors"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+opt-level = "s"
+strip = true
+panic = "abort"

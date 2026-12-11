@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+target/
+src-tauri/target/
+src-tauri/gen/
+*.tsbuildinfo
+
+# Installers / bundles
+*.dmg
+*.msi
+*.exe
+*.deb
+*.rpm
+*.AppImage
+*.app
+
+# Local data (databases, run logs, cached responses)
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.jsonl
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Env and secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Test artifacts
+coverage/
+.vitest-cache/

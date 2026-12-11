@@ -1,0 +1,130 @@
+{
+  "info": {
+    "_custom_id": "11111111-2222-3333-4444-555555555555",
+    "name": "Shop API",
+    "description": "Fixture covering nested folders, every body mode, variables, auth, scripts and unsupported items.",
+    "schema": "__SCHEMA__",
+    "_exporter_id": "123456",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8099", "type": "string"},
+    {"key": "apiSecret", "value": "SUPERSECRET-VAR-VALUE", "type": "secret"},
+    {"key": "unused", "value": "x", "disabled": true}
+  ],
+  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "SUPERSECRET-COLLECTION-TOKEN", "type": "string"}]},
+  "event": [
+    {"listen": "prerequest", "script": {"type": "text/javascript", "exec": ["console.log('collection pre');"]}}
+  ],
+  "protocolProfileBehavior": {"followRedirects": false},
+  "item": [
+    {
+      "name": "Users",
+      "description": "User endpoints",
+      "variable": [{"key": "folderVar", "value": "fv"}],
+      "item": [
+        {
+          "name": "Get user",
+          "event": [
+            {"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test('status', function () {", "  pm.response.to.have.status(200);", "});"]}},
+            {"listen": "prerequest", "script": {"exec": ["pm.variables.set('x', 1);"]}}
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "Accept", "value": "application/json"},
+              {"key": "X-Debug", "value": "1", "disabled": true, "description": "off by default"},
+              {"key": "X-Api-Key", "value": "SUPERSECRET-HEADER-KEY"}
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/:id?verbose=true&skip=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", ":id"],
+              "query": [
+                {"key": "verbose", "value": "true"},
+                {"key": "skip", "value": "1", "disabled": true}
+              ],
+              "variable": [{"key": "id", "value": "42", "description": "user id"}],
+              "hash": "frag"
+            },
+            "description": "Fetch one user"
+          },
+          "response": [
+            {"name": "ok", "originalRequest": {"method": "GET", "url": "x"}, "status": "OK", "code": 200, "header": [], "body": "{}", "_previewlanguage": "json"}
+          ]
+        },
+        {
+          "name": "Nested",
+          "item": [
+            {
+              "name": "Create user (json)",
+              "request": {
+                "method": "POST",
+                "header": [{"key": "Content-Type", "value": "application/json"}],
+                "body": {"mode": "raw", "raw": "{\n  \"name\": \"{{folderVar}}\"\n}", "options": {"raw": {"language": "json"}}},
+                "url": "{{baseUrl}}/users"
+              }
+            },
+            {
+              "name": "Raw text",
+              "request": {"method": "PUT", "header": [], "body": {"mode": "raw", "raw": "hello", "options": {"raw": {"language": "text"}}}, "url": {"raw": "{{baseUrl}}/echo"}}
+            },
+            {
+              "name": "Raw xml",
+              "request": {"method": "PATCH", "body": {"mode": "raw", "raw": "<a/>", "options": {"raw": {"language": "xml"}}}, "url": {"raw": "{{baseUrl}}/echo"}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Forms",
+      "item": [
+        {
+          "name": "Urlencoded",
+          "request": {
+            "method": "POST",
+            "body": {"mode": "urlencoded", "urlencoded": [{"key": "a", "value": "1"}, {"key": "password", "value": "SUPERSECRET-FORM-PASSWORD"}, {"key": "b", "value": "2", "disabled": true}]},
+            "url": {"raw": "{{baseUrl}}/form"}
+          }
+        },
+        {
+          "name": "Upload multi",
+          "request": {
+            "method": "POST",
+            "body": {"mode": "formdata", "formdata": [
+              {"key": "title", "value": "hi", "type": "text", "contentType": "text/plain"},
+              {"key": "doc", "type": "file", "src": "__EXISTING_FILE__"},
+              {"key": "pics", "type": "file", "src": ["/definitely/missing/a.png", "/definitely/missing/b.png"]},
+              {"key": "off", "value": "z", "type": "text", "disabled": true}
+            ]},
+            "url": {"raw": "{{baseUrl}}/upload"}
+          }
+        },
+        {
+          "name": "Binary",
+          "request": {"method": "POST", "body": {"mode": "file", "file": {"src": "__EXISTING_FILE__"}}, "url": {"raw": "{{baseUrl}}/upload"}}
+        }
+      ]
+    },
+    {
+      "name": "Auth variants",
+      "auth": {"type": "basic", "basic": [{"key": "username", "value": "bob", "type": "string"}, {"key": "password", "value": "SUPERSECRET-BASIC-PASSWORD", "type": "string"}]},
+      "item": [
+        {"name": "Inherits basic", "request": {"method": "GET", "url": {"raw": "{{baseUrl}}/me"}}},
+        {"name": "Own bearer", "request": {"method": "GET", "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{apiSecret}}", "type": "string"}]}, "url": {"raw": "{{baseUrl}}/me"}}},
+        {"name": "No auth", "request": {"method": "GET", "auth": {"type": "noauth"}, "url": {"raw": "{{baseUrl}}/public"}}},
+        {"name": "OAuth2", "request": {"method": "GET", "auth": {"type": "oauth2", "oauth2": [{"key": "accessToken", "value": "SUPERSECRET-OAUTH", "type": "string"}, {"key": "tokenType", "value": "Bearer", "type": "string"}]}, "url": {"raw": "{{baseUrl}}/me"}}}
+      ]
+    },
+    {
+      "name": "Unsupported",
+      "item": [
+        {
+          "name": "GraphQL",
+          "request": {"method": "POST", "body": {"mode": "graphql", "graphql": {"query": "{ me { id } }", "variables": "{}"}}, "url": {"raw": "{{baseUrl}}/graphql"}}
+        }
+      ]
+    }
+  ]
+}

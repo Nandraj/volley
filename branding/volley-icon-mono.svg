@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><title>Volley</title>
+<defs><mask id="m"><rect width="512" height="512" fill="#fff"/>
+<ellipse cx="196" cy="262" rx="28" ry="34" fill="#000"/><ellipse cx="316" cy="262" rx="28" ry="34" fill="#000"/>
+<path d="M232 292 L280 292 L256 326Z" fill="#000"/>
+<line x1="150" y1="400" x2="362" y2="400" stroke="#000" stroke-width="0"/></mask></defs>
+<g fill="#0B1B3A" stroke="#0B1B3A" stroke-width="10" stroke-linejoin="round" mask="url(#m)">
+<ellipse cx="338" cy="438" rx="30" ry="14"/><ellipse cx="190" cy="438" rx="30" ry="14"/>
+<path d="M84 300 Q40 330 70 380 Q110 370 120 330Z"/><path d="M428 300 Q472 330 442 380 Q402 370 392 330Z"/>
+<circle cx="256" cy="296" r="150"/><path d="M226 150 L262 84 L260 134 L308 70 L290 150Z"/></g>
+<circle cx="200" cy="266" r="17" fill="#0B1B3A"/><circle cx="312" cy="266" r="17" fill="#0B1B3A"/></svg>

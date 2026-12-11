@@ -6,7 +6,7 @@ members = ["crates/core", "crates/storage", "crates/load", "crates/testserver", 
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-authors = ["Volley contributors"]
+authors = ["Nandraj Rathod"]
 
 [profile.release]
 lto = "thin"

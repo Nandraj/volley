@@ -6,6 +6,7 @@ import { activeEnvId, allRequests, collections, loadTarget, setLoadTarget } from
 import { buildConfig, DEFAULT_FORM, type SetupForm } from "../../lib/loadConfig";
 import { parsePosInt } from "../../lib/loadHelpers";
 import type { Auth, Body, FormField, KeyVal, LoadArgs, Request } from "../../types";
+import { AuthEditor } from "../rest/AuthEditor";
 import { PreRunModal } from "./PreRunModal";
 import "./load.css";
 
@@ -85,15 +86,6 @@ function RequestEditor(p: { r: Request }) {
           <option value="formData">Form-data</option><option value="binary">Binary file</option>
           <Show when={bodyKind(body()) === "other"}><option value="other">(kept as in the saved request)</option></Show>
         </select>
-        <span class="muted">Auth</span>
-        <select aria-label="Auth" value={authKind()} onChange={(e) => { const v = e.currentTarget.value; if (v === "none") upd((r) => ({ ...r, auth: { type: "none" } })); else if (v === "bearer") upd((r) => ({ ...r, auth: newBearer() })); else if (v === "inherit") upd((r) => ({ ...r, auth: { type: "inherit" } })); }}>
-          <option value="inherit">Inherit</option><option value="none">None</option><option value="bearer">Bearer token</option>
-          <Show when={authKind() === "keep"}><option value="keep">(kept as saved)</option></Show>
-        </select>
-        <Show when={p.r.auth.type === "bearer"}>
-          <input type="password" aria-label="Bearer token" placeholder="token" value={p.r.auth.type === "bearer" ? p.r.auth.token.value : ""}
-            onInput={(e) => { const v = e.currentTarget.value; upd((r) => (r.auth.type === "bearer" ? { ...r, auth: { ...r.auth, token: { ...r.auth.token, value: v } } } : r)); }} />
-        </Show>
       </div>
       <Show when={body().mode === "json" || body().mode === "raw"}>
         <textarea class="mono" rows={6} aria-label="Body text" value={(body() as { text: string }).text}
@@ -115,7 +107,10 @@ export function SetupScreen(p: { onStarted: () => void }) {
   const [search, setSearch] = createSignal("");
   const [editing, setEditing] = createSignal(false);
   const [showModal, setShowModal] = createSignal(false);
-  onMount(() => { void api.getSetting("responseStoreCap").then((v) => { if (v && parsePosInt(v)) setSnippetCap(v); }); });
+  onMount(() => {
+    if (!target() && !loadTarget()) { setTarget({ collectionId: null, request: newRequest("Load test request"), origin: "new" }); setEditing(true); }
+    void api.getSetting("responseStoreCap").then((v) => { if (v && parsePosInt(v)) setSnippetCap(v); });
+  });
   // consume a hand-off from "Load test this request"
   createEffect(() => {
     const t = loadTarget();
@@ -160,14 +155,14 @@ export function SetupScreen(p: { onStarted: () => void }) {
   return (
     <div class="load-root">
       <div class="panel col" style={{ padding: "12px" }}>
-        <div class="row"><h3>1. Target</h3><div class="grow" />
+        <div class="row"><h3>1. What to call</h3><div class="grow" />
           <button class="btn small" onClick={() => { setTarget({ collectionId: null, request: newRequest("Load test request"), origin: "new" }); setEditing(true); }}>New request</button>
         </div>
         <Show when={target()}>{(t) => (
           <div class="callout info col" style={{ gap: "4px" }}>
             <div class="row wrap">
               <span class={`method ${t().request.method}`}>{t().request.method}</span><span class="mono grow">{t().request.url || "(no URL yet)"}</span>
-              <button class="btn small" onClick={() => setEditing(!editing())}>{editing() ? "Hide editor" : "Edit a copy"}</button>
+              <button class="btn small" onClick={() => setEditing(!editing())}>{editing() ? "Use a saved request instead" : "Edit request"}</button>
             </div>
             <div class="muted">
               {t().origin === "rest" ? "Sent from the Requests view" : t().origin === "saved" ? "Saved request" : "New request"}
@@ -199,6 +194,16 @@ export function SetupScreen(p: { onStarted: () => void }) {
           </div>
         </Show>
       </div>
+
+      <Show when={target()}>
+        <div class="panel col" style={{ padding: "12px" }}>
+          <h3>Authentication</h3>
+          <div class="muted">Paste a token, or let Volley log in first: give the login URL and the username and password body, and it fetches the token once, shares it across all parallel calls, and refreshes it if it expires.</div>
+          <AuthEditor auth={target()!.request.auth} allowInherit={!!target()!.collectionId} collectionId={target()!.collectionId}
+            setAuth={(a) => upd((r) => ({ ...r, auth: a }))}
+            mutate={(fn) => upd((r) => { const a = deepCopy(r.auth); fn(a); return { ...r, auth: a }; })} />
+        </div>
+      </Show>
 
       <div class="panel col" style={{ padding: "12px" }}>
         <h3>2. Load</h3>

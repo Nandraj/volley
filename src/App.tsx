@@ -77,9 +77,16 @@ export function App() {
         <Modal title="About Volley" width={440} onClose={() => setShowAbout(false)}>
           <div class="col" style={{ "align-items": "center", "text-align": "center" }}>
             <LogoLockup height={64} />
-            <p>Fast, offline REST client and load tester.<br />No accounts. No telemetry. Everything stays on this machine.</p>
-            <p class="muted mono">Version {about()?.version ?? "…"}<br />Data: {about()?.dataDir ?? ""}</p>
-            <p class="muted">A volley is many shots released in quick succession — like many concurrent API calls. The archerfish fires jets of water at its targets.</p>
+            <p>A fast, lightweight desktop app for REST API testing and load testing.<br />Fully offline. No accounts. No telemetry. Everything stays on this machine.</p>
+            <table class="about-table">
+              <tbody>
+                <tr><td class="muted">Version</td><td>{about()?.version ?? "…"}</td></tr>
+                <tr><td class="muted">Developer</td><td>Nandraj Rathod</td></tr>
+                <tr><td class="muted">Licence</td><td>MIT, free to use</td></tr>
+                <tr><td class="muted">Data folder</td><td class="mono" style={{ "word-break": "break-all" }}>{about()?.dataDir ?? ""}</td></tr>
+              </tbody>
+            </table>
+            <p class="muted">© 2026 Nandraj Rathod</p>
           </div>
         </Modal>
       </Show>

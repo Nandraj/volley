@@ -5300,7 +5300,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "volley-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "keyring",
@@ -5321,7 +5321,7 @@ dependencies = [
 
 [[package]]
 name = "volley-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -5346,7 +5346,7 @@ dependencies = [
 
 [[package]]
 name = "volley-load"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "futures-util",
  "hdrhistogram",
@@ -5368,7 +5368,7 @@ dependencies = [
 
 [[package]]
 name = "volley-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "jsonschema",
  "rusqlite",
@@ -5382,7 +5382,7 @@ dependencies = [
 
 [[package]]
 name = "volley-testserver"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "serde",

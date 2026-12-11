@@ -7,14 +7,6 @@
 
 <p align="center"><b>Fast, lightweight, fully offline API testing and load testing.</b><br>No accounts. No telemetry. Everything stays on your machine.</p>
 
-<p align="center">
-  <img src="branding/volley-icon.svg" alt="Volley app icon" width="96">
-  &nbsp;
-  <img src="branding/volley-mark-small.svg" alt="Volley small mark" width="96">
-  &nbsp;
-  <img src="branding/volley-icon-mono.svg" alt="Volley one-colour mark" width="96">
-</p>
-
 **Volley** is a desktop app for REST API testing and load testing. It is built with Tauri 2 (Rust) and SolidJS.
 
 > A *volley* is many shots released in quick succession, like many concurrent API calls.

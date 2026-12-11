@@ -276,7 +276,7 @@ async fn failed_login_is_reported_with_status_and_body() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn stop_cancels_in_flight_and_keeps_partial_results() {
-    let s = server().await;
+    let _s = server().await;
     let d = {
         let s2 = server().await;
         let dir = tempfile::tempdir().unwrap();

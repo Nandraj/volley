@@ -9,16 +9,23 @@ pub struct SystemLimits {
 }
 
 pub fn limits() -> SystemLimits {
+    #[cfg(unix)]
     let (s, h) = match rlimit::Resource::NOFILE.get() {
         Ok((s, h)) => (Some(s), Some(h)),
         Err(_) => (None, None),
     };
+    // Windows has no per-process descriptor limit like ulimit -n, so nothing to report.
+    #[cfg(not(unix))]
+    let (s, h): (Option<u64>, Option<u64>) = (None, None);
     SystemLimits { cpus: std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1), open_files_soft: s, open_files_hard: h }
 }
 
 /// Try to raise the soft open-file limit (each connection and each open upload uses a descriptor).
 pub fn raise_open_files(want: u64) -> SystemLimits {
+    #[cfg(unix)]
     let _ = rlimit::increase_nofile_limit(want);
+    #[cfg(not(unix))]
+    let _ = want;
     limits()
 }
 

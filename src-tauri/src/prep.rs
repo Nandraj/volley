@@ -30,8 +30,21 @@ pub fn load_env(inner: &Inner, id: &str) -> Result<Option<Environment>, String> 
     Ok(e)
 }
 
-pub fn secret_values(col: Option<&Collection>, env: Option<&Environment>, auth: &Auth) -> Vec<String> {
+/// Global variables and vault entries with their secret values filled in from the keychain.
+pub fn shared_vars(inner: &Inner) -> (Vec<Variable>, Vec<Variable>) {
+    let (mut globals, mut vault) = {
+        let db = inner.db.lock().unwrap();
+        (db.get_vars(volley_storage::workspace::GLOBALS_KEY).unwrap_or_default(), db.get_vars(volley_storage::workspace::VAULT_KEY).unwrap_or_default())
+    };
+    secrets::hydrate(|f| secrets::visit_variables(&mut globals, f), &*inner.secrets);
+    secrets::hydrate(|f| secrets::visit_variables(&mut vault, f), &*inner.secrets);
+    (globals, vault)
+}
+
+pub fn secret_values(col: Option<&Collection>, env: Option<&Environment>, auth: &Auth, shared: &(Vec<Variable>, Vec<Variable>)) -> Vec<String> {
     let mut v = Vec::new();
+    v.extend(shared.1.iter().map(|x| x.value.clone()));
+    v.extend(shared.0.iter().filter(|x| x.secret).map(|x| x.value.clone()));
     let mut c2 = col.cloned();
     if let Some(c) = c2.as_mut() {
         secrets::visit_collection(c, &mut |s| v.push(s.value.clone()));
@@ -60,7 +73,8 @@ pub fn prepare(inner: &Arc<Inner>, req: &Request, collection_id: Option<&str>, e
         None => None,
     };
     let chain: Vec<&Folder> = col.as_ref().and_then(|c| c.find_request(&req.id)).map(|(ch, _)| ch).unwrap_or_default();
-    let scope = VarScope::build(env.as_ref(), &chain, col.as_ref());
+    let shared = shared_vars(inner);
+    let scope = VarScope::build(env.as_ref(), &chain, col.as_ref()).with_globals(&shared.0).with_vault(&shared.1);
     let effective: Auth = match (&req.auth, col.as_ref()) {
         (Auth::Inherit, Some(c)) => {
             let mut a = &c.auth;
@@ -75,7 +89,7 @@ pub fn prepare(inner: &Arc<Inner>, req: &Request, collection_id: Option<&str>, e
         (a, _) => a.clone(),
     };
     let mut resolved = http::resolve(req, &scope)?;
-    let mask = secret_values(col.as_ref(), env.as_ref(), &effective);
+    let mask = secret_values(col.as_ref(), env.as_ref(), &effective, &shared);
     let (auth, label) = match &effective {
         Auth::Inherit | Auth::None => (ActiveAuth::None, "No auth".to_string()),
         Auth::Bearer { token, header, prefix } => {

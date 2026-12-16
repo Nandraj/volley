@@ -25,7 +25,9 @@ pub fn init(conn: &Connection) -> Result<()> {
          CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT NOT NULL);
          CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, name TEXT, started_at INTEGER NOT NULL, finished_at INTEGER, state TEXT NOT NULL, settings TEXT NOT NULL, summary TEXT);
          CREATE TABLE IF NOT EXISTS run_rows(run_id TEXT NOT NULL, call_no INTEGER NOT NULL, start_ms INTEGER, files TEXT, file_size INTEGER, method TEXT, url TEXT, status INTEGER, duration_ms REAL, resp_bytes INTEGER, retries INTEGER, error TEXT, kind TEXT, snippet TEXT, headers TEXT, PRIMARY KEY(run_id, call_no));
-         CREATE INDEX IF NOT EXISTS idx_rows_status ON run_rows(run_id, status);",
+         CREATE INDEX IF NOT EXISTS idx_rows_status ON run_rows(run_id, status);
+         CREATE TABLE IF NOT EXISTS responses(id INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT NOT NULL, ts INTEGER NOT NULL, method TEXT, url TEXT, status INTEGER, duration_ms REAL, size INTEGER, doc TEXT NOT NULL);
+         CREATE INDEX IF NOT EXISTS idx_resp_req ON responses(request_id, id);",
     )?;
     Ok(())
 }

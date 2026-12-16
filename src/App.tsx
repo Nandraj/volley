@@ -2,11 +2,13 @@ import { createSignal, For, onCleanup, onMount, Show, Match, Switch } from "soli
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { api } from "./api";
 import { LogoIcon, LogoLockup, Modal, Toasts, DialogHost } from "./ui";
-import { activeEnvId, chooseEnv, environments, fail, importPaths, refreshAll, setImportPaths, setShowEnvManager, setView, showEnvManager, view, pickImportFiles, type View } from "./store";
+import { activeEnvId, chooseEnv, environments, fail, importPaths, refreshAll, setImportPaths, setShowEnvManager, setShowVault, setView, showEnvManager, showVault, view, pickImportFiles, type View } from "./store";
 import type { AppInfo } from "./types";
 import { Sidebar } from "./features/sidebar/Sidebar";
 import { ImportDialog } from "./features/sidebar/ImportDialog";
 import { EnvManagerDialog } from "./features/sidebar/EnvManager";
+import { VaultDialog } from "./features/sidebar/VaultDialog";
+import { persistTabsAutomatically, restoreTabs } from "./features/rest/tabsStore";
 import { RestWorkspace } from "./features/rest/RestWorkspace";
 import { LoadWorkspace } from "./features/load/LoadWorkspace";
 import { RunsWorkspace } from "./features/load/RunsWorkspace";
@@ -21,8 +23,10 @@ export function App() {
   const [about, setAbout] = createSignal<AppInfo | null>(null);
   const [showAbout, setShowAbout] = createSignal(false);
   const [dragging, setDragging] = createSignal(false);
+  persistTabsAutomatically();
   onMount(async () => {
-    try { await refreshAll(); } catch (e) { fail(e, "Could not load data: "); }
+    // if loading fails, tabs are left alone on disk rather than being rewritten from a half-loaded state
+    try { await refreshAll(); await restoreTabs(); } catch (e) { fail(e, "Could not load data: "); }
     setAbout(await api.appInfo().catch(() => null));
     const un = await getCurrentWebview().onDragDropEvent((ev) => {
       const p = ev.payload;
@@ -61,6 +65,7 @@ export function App() {
             <For each={environments}>{(e) => <option value={e.id}>{e.name}</option>}</For>
           </select>
           <button class="btn" onClick={() => setShowEnvManager(true)}>Manage…</button>
+          <button class="btn" onClick={() => setShowVault(true)} title="Secrets and global variables shared by every collection and environment">Vault…</button>
           <button class="btn" onClick={() => void pickImportFiles()}>Import…</button>
         </div>
         <div class="workspace">
@@ -73,6 +78,7 @@ export function App() {
       </main>
       <Show when={importPaths()}>{(p) => <ImportDialog paths={p()} onClose={() => setImportPaths(null)} />}</Show>
       <Show when={showEnvManager()}><EnvManagerDialog onClose={() => setShowEnvManager(false)} /></Show>
+      <Show when={showVault()}><VaultDialog onClose={() => setShowVault(false)} /></Show>
       <Show when={showAbout()}>
         <Modal title="About Volley" width={440} onClose={() => setShowAbout(false)}>
           <div class="col" style={{ "align-items": "center", "text-align": "center" }}>

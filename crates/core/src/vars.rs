@@ -7,6 +7,8 @@ use std::collections::HashMap;
 pub struct VarScope {
     /// Highest priority first.
     layers: Vec<HashMap<String, String>>,
+    /// Shared secrets, referenced as `{{vault:name}}`.
+    vault: HashMap<String, String>,
 }
 
 fn layer(vars: &[Variable]) -> HashMap<String, String> {
@@ -29,7 +31,17 @@ impl VarScope {
         if let Some(c) = col {
             layers.push(layer(&c.variables));
         }
-        VarScope { layers }
+        VarScope { layers, vault: HashMap::new() }
+    }
+    /// Global variables: shared by every collection and environment, lowest precedence.
+    pub fn with_globals(mut self, globals: &[Variable]) -> Self {
+        self.layers.push(layer(globals));
+        self
+    }
+    /// Vault entries, available as `{{vault:name}}` everywhere.
+    pub fn with_vault(mut self, vault: &[Variable]) -> Self {
+        self.vault = layer(vault);
+        self
     }
     pub fn with_layer(mut self, m: HashMap<String, String>) -> Self {
         self.layers.insert(0, m);
@@ -71,7 +83,11 @@ impl VarScope {
             match after.find("}}") {
                 Some(j) => {
                     let name = after[..j].trim();
-                    if let Some(v) = self.get(name) {
+                    let found = match name.strip_prefix("vault:") {
+                        Some(k) => self.vault.get(k.trim()),
+                        None => self.get(name),
+                    };
+                    if let Some(v) = found {
                         out.push_str(v);
                         changed = true;
                     } else if let Some(v) = dynamic(name) {
@@ -136,6 +152,19 @@ mod tests {
         let (t, m) = s.interpolate("{{nope}}/{{a}}");
         assert_eq!(t, "{{nope}}/env");
         assert_eq!(m, vec!["nope"]);
+    }
+    #[test]
+    fn globals_are_lowest_and_vault_is_prefixed() {
+        let col = Collection { name: "c".into(), variables: vec![var("a", "col")], ..Default::default() };
+        let globals = vec![var("a", "glob"), var("g", "only-global")];
+        let vault = vec![var("token", "s3cret"), Variable { enabled: false, ..var("off", "x") }];
+        let s = VarScope::build(None, &[], Some(&col)).with_globals(&globals).with_vault(&vault);
+        assert_eq!(s.text("{{a}}/{{g}}"), "col/only-global");
+        assert_eq!(s.text("Bearer {{vault:token}}"), "Bearer s3cret");
+        assert_eq!(s.text("{{ vault: token }}"), "s3cret");
+        let (t, m) = s.interpolate("{{vault:off}} {{vault:nope}} {{token}}");
+        assert_eq!(t, "{{vault:off}} {{vault:nope}} {{token}}");
+        assert_eq!(m, vec!["token", "vault:nope", "vault:off"]);
     }
     #[test]
     fn nested_and_dynamic() {

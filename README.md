@@ -20,6 +20,8 @@
 - Bodies: JSON, raw text, `x-www-form-urlencoded`, multipart form-data, binary
 - File upload: one or many files, custom field names, extra form fields, progress bar, streamed from disk
 - Environments with `{{variables}}` (environment overrides collection), collections with nested folders, history
+- Vault (`{{vault:name}}`, secrets kept in the OS keychain) and global variables, shared by every collection and environment
+- Open tabs, including unsaved requests, come back after a restart; responses can be saved per request and browsed later
 - Response viewer: status, time, size, headers, pretty/raw body, search, save to file
 - No-code assertions (status, response time, header present, JSON path equals/contains/exists) and a **Run all** pass/fail report
 - cURL import/export

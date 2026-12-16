@@ -23,6 +23,9 @@ pub struct SendArgs {
     pub send_id: String,
     #[serde(default)]
     pub timeout_ms: Option<u64>,
+    /// Keep this response in the request's stored history.
+    #[serde(default)]
+    pub keep: bool,
 }
 
 #[derive(Serialize)]
@@ -48,6 +51,8 @@ pub struct SendResult {
     pub request: Option<RequestInfo>,
     pub missing_vars: Vec<String>,
     pub auth: String,
+    /// Row id in the stored response history, when the response was kept.
+    pub stored_id: Option<i64>,
 }
 
 fn view(r: &http::HttpResponse, asserts: &[Assertion]) -> ResponseView2 {
@@ -77,7 +82,7 @@ pub async fn send_request(app: tauri::AppHandle, s: S<'_>, args: SendArgs) -> Re
     let cap: usize = setting(&inner, "responseViewCap").await.and_then(|v| v.parse().ok()).unwrap_or(10 * 1024 * 1024);
     let mut prepared = match prepare(&inner, &args.request, args.collection_id.as_deref(), args.env_id.as_deref(), false, insecure) {
         Ok(p) => p,
-        Err(e) => return Ok(SendResult { response: None, error: Some(e), error_kind: Some("invalid".into()), request: None, missing_vars: vec![], auth: String::new() }),
+        Err(e) => return Ok(SendResult { response: None, error: Some(e), error_kind: Some("invalid".into()), request: None, missing_vars: vec![], auth: String::new(), stored_id: None }),
     };
     let info = http::describe(&prepared.resolved);
     let cancel = CancellationToken::new();
@@ -105,11 +110,17 @@ pub async fn send_request(app: tauri::AppHandle, s: S<'_>, args: SendArgs) -> Re
             let doc = serde_json::to_value(&args.request).unwrap_or_default();
             let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0);
             let _ = inner.db.lock().unwrap().add_history(ts, &args.request.method, &args.request.url, Some(r.status), r.duration_ms, &strip_secrets(doc));
-            SendResult { response: Some(v), error: None, error_kind: None, request: Some(info), missing_vars: missing, auth: prepared.auth_label }
+            let mut out = SendResult { response: Some(v), error: None, error_kind: None, request: Some(info), missing_vars: missing, auth: prepared.auth_label, stored_id: None };
+            if args.keep {
+                let limit: i64 = setting(&inner, "responseHistoryLimit").await.and_then(|v| v.parse().ok()).unwrap_or(50);
+                let doc = serde_json::to_value(&out).unwrap_or_default();
+                out.stored_id = inner.db.lock().unwrap().add_response(&args.request.id, ts, &doc, limit).ok();
+            }
+            out
         }
         Err(e) => {
             let _ = std::fs::remove_file(&spool);
-            SendResult { response: None, error_kind: Some(err_kind(&e).into()), error: Some(masked(e.to_string())), request: Some(info), missing_vars: missing, auth: prepared.auth_label }
+            SendResult { response: None, error_kind: Some(err_kind(&e).into()), error: Some(masked(e.to_string())), request: Some(info), missing_vars: missing, auth: prepared.auth_label, stored_id: None }
         }
     };
     Ok(out)
@@ -270,11 +281,14 @@ pub async fn test_login(s: S<'_>, args: LoginArgs) -> Result<volley_core::auth::
         Some(id) => load_env(&inner, id)?,
         None => None,
     };
-    let scope = volley_core::vars::VarScope::build(env.as_ref(), &[], col.as_ref());
+    let shared = shared_vars(&inner);
+    let scope = volley_core::vars::VarScope::build(env.as_ref(), &[], col.as_ref()).with_globals(&shared.0).with_vault(&shared.1);
     let insecure = setting(&inner, "insecureTls").await.as_deref() == Some("true");
     let tm = volley_core::auth::TokenManager::new(args.config.clone(), scope, http::build_client(2, insecure)?);
     let mut r = tm.login().await;
-    let mask: Vec<String> = args.config.fields.iter().filter(|f| f.secret).map(|f| f.value.clone()).collect();
+    let mut mask: Vec<String> = args.config.fields.iter().filter(|f| f.secret).map(|f| f.value.clone()).collect();
+    mask.extend(shared.1.iter().map(|v| v.value.clone()));
+    mask.retain(|m| !m.is_empty());
     r.body = volley_core::secrets::mask(&r.body, &mask);
     Ok(r)
 }

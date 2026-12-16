@@ -358,7 +358,7 @@ async fn run_call(ctx: &Arc<Ctx>, idx: u64) {
 
     let opts = SendOptions { timeout: ctx.cfg.timeout_ms.map(Duration::from_millis), body_cap: ctx.cfg.body_cap, cancel: Some(ctx.cancel.clone()), ..Default::default() };
     ctx.stats.call_started();
-    log_line(ctx, call_no, "start", |l| l.message = Some(format!("{} {}", req.method, req.url)));
+    log_line(ctx, call_no, "start", |l| l.message = Some(volley_core::secrets::mask(&format!("{} {}", req.method, req.url), &ctx.target.mask)));
     let mut res = http::send(&ctx.client, &req, &opts).await;
     let mut retried = false;
     if let (Ok(r), ActiveAuth::Dynamic(tm), Some(used)) = (&res, &ctx.target.auth, token.clone()) {
@@ -389,7 +389,9 @@ async fn finish(ctx: &Arc<Ctx>, call_no: u64, req: &Resolved, nfiles: u64, file_
     let total_ms = t0.elapsed().as_secs_f64() * 1000.0;
     let cap = ctx.cfg.body_cap;
     let mask = |s: &str| volley_core::secrets::mask(s, &ctx.target.mask);
-    let info = http::describe(req);
+    let mut info = http::describe(req);
+    info.url = mask(&info.url);
+    info.body = mask(&info.body);
     let (kind, status, bytes, error, snippet, headers): (Kind, Option<u16>, u64, Option<String>, String, Vec<(String, String)>) = match &res {
         Ok(r) => {
             let sn: String = String::from_utf8_lossy(&r.body[..r.body.len().min(cap)]).into_owned();
@@ -416,7 +418,7 @@ async fn finish(ctx: &Arc<Ctx>, call_no: u64, req: &Resolved, nfiles: u64, file_
         files: file_paths.to_vec(),
         file_size: file_size as i64,
         method: req.method.clone(),
-        url: req.url.clone(),
+        url: mask(&req.url),
         status: status.map(|s| s as i64),
         duration_ms: duration,
         resp_bytes: bytes as i64,

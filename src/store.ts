@@ -2,7 +2,7 @@
 import { createSignal } from "solid-js";
 import { createStore } from "solid-js/store";
 import { api, errMsg } from "./api";
-import type { Collection, Environment, Request } from "./types";
+import type { Collection, Environment, Request, Shared } from "./types";
 
 export const [collections, setCollections] = createStore<Collection[]>([]);
 export const [environments, setEnvironments] = createStore<Environment[]>([]);
@@ -36,8 +36,33 @@ export async function refreshCollections() {
 export async function refreshEnvironments() {
   setEnvironments(await api.listEnvironments());
 }
+// ---- shared values: globals (plain) and vault (secrets), usable from every collection and environment ----
+export const [shared, setShared] = createStore<Shared>({ globals: [], vault: [] });
+export const [showVault, setShowVault] = createSignal(false);
+export async function refreshShared() {
+  setShared(await api.getShared());
+}
+
+// ---- stored responses: per-request choice, with a global default ----
+export const [keepPrefs, setKeepPrefs] = createStore<Record<string, boolean>>({});
+export const [saveByDefault, setSaveByDefault] = createSignal(true);
+export const keepFor = (requestId: string): boolean => keepPrefs[requestId] ?? saveByDefault();
+export function setKeep(requestId: string, keep: boolean) {
+  setKeepPrefs(requestId, keep);
+  void api.setSetting(`keep:${requestId}`, keep ? "1" : "0");
+}
+export function chooseSaveByDefault(on: boolean) {
+  setSaveByDefault(on);
+  void api.setSetting("saveResponses", on ? "1" : "0");
+}
+async function refreshResponsePrefs() {
+  const m = await api.listSettings("keep:");
+  setKeepPrefs(Object.fromEntries(Object.entries(m).map(([k, v]) => [k.slice(5), v === "1"])));
+  setSaveByDefault((await api.getSetting("saveResponses")) !== "0");
+}
+
 export async function refreshAll() {
-  await Promise.all([refreshCollections(), refreshEnvironments()]);
+  await Promise.all([refreshCollections(), refreshEnvironments(), refreshShared(), refreshResponsePrefs()]);
   const saved = await api.getSetting("activeEnvId");
   if (saved && environments.some((e) => e.id === saved)) setActiveEnvId(saved);
 }

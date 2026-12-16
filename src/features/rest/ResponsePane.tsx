@@ -3,11 +3,12 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { api } from "../../api";
 import { CodeEditor, type EditorHandle, type Lang } from "../../lib/CodeEditor";
 import { copyText } from "../../lib/clipboard";
-import { fmtBytes, fmtMs, prettyJson, statusClass } from "../../lib/format";
+import { fmtBytes, fmtDateTime, fmtMs, prettyJson, statusClass } from "../../lib/format";
 import { Tabs } from "../../ui";
-import { fail, toast } from "../../store";
+import { fail, keepFor, setKeep, toast } from "../../store";
 import type { ResponseView } from "../../types";
-import { getTab } from "./tabsStore";
+import { ResponseHistory } from "./ResponseHistory";
+import { getTab, stopViewing, storeLatest } from "./tabsStore";
 
 type RTab = "body" | "headers" | "assertions" | "request";
 
@@ -31,7 +32,10 @@ export function ResponsePane(p: { tabKey: string }) {
   const [pretty, setPretty] = createSignal(true);
   const [wrap, setWrap] = createSignal(true);
   let handle: EditorHandle | undefined;
-  const result = () => tab()?.result ?? null;
+  const [history, setHistory] = createSignal(false);
+  const viewing = () => tab()?.viewing ?? null;
+  const result = () => (viewing() ? tab()?.viewResult : tab()?.result) ?? null;
+  const keep = () => { const t = tab(); return t ? keepFor(t.draft.id) : false; };
   const resp = () => result()?.response ?? null;
   const lang = createMemo(() => { const r = resp(); return r ? langOf(header(r, "content-type"), r.body) : "text"; });
   const text = createMemo(() => {
@@ -59,6 +63,19 @@ export function ResponsePane(p: { tabKey: string }) {
 
   return (
     <div class="col grow" style={{ "min-height": "0", gap: "6px" }}>
+      <div class="row wrap" style={{ gap: "10px" }}>
+        <b class="grow">Response</b>
+        <label class="row" style={{ gap: "4px" }} title="Keep every response of this request so it is still here after you restart Volley">
+          <input type="checkbox" checked={keep()} onChange={(e) => tab() && setKeep(tab()!.draft.id, e.currentTarget.checked)} />Save responses
+        </label>
+        <button class="btn small" onClick={() => setHistory(true)}>Saved responses…</button>
+      </div>
+      <Show when={viewing()}>{(v) => (
+        <div class="callout info row wrap" style={{ gap: "8px" }}>
+          <span class="grow">Showing a saved response from {fmtDateTime(v().ts)}.</span>
+          <button class="btn small" onClick={() => stopViewing(p.tabKey)}>Back to latest</button>
+        </div>
+      )}</Show>
       <Show when={tab()?.sending}>
         <div class="col" style={{ gap: "4px" }}>
           <div class="muted">{progressPct() === null ? "Sending…" : `Uploading… ${progressPct()}% (${fmtBytes(tab()!.progress!.sent)} of ${fmtBytes(tab()!.progress!.total)})`}</div>
@@ -92,7 +109,11 @@ export function ResponsePane(p: { tabKey: string }) {
                 <Show when={r().auth}><span class="muted" title="Auth used for this send">Auth: {r().auth}</span></Show>
                 <div class="grow" />
                 <button class="btn small" onClick={copyBody}>Copy body</button>
-                <button class="btn small" onClick={saveToFile}>Save to file…</button>
+                <Show when={!viewing() && !r().storedId}>
+                  <button class="btn small" onClick={() => void storeLatest(p.tabKey)} title="Keep this response in the saved responses of this request">Keep this response</button>
+                </Show>
+                <Show when={r().storedId}><span class="chip passed" title="Stored with this request">saved</span></Show>
+                <button class="btn small" onClick={saveToFile} disabled={!!viewing() || !tab()?.resultSendId} title={viewing() || !tab()?.resultSendId ? "Only the response of the latest send in this session can be written to a file" : undefined}>Save to file…</button>
               </div>
               <Tabs value={rtab()} onChange={setRtab} tabs={[
                 { id: "body", label: "Body" }, { id: "headers", label: "Headers", badge: rv().headers.length },
@@ -152,6 +173,7 @@ export function ResponsePane(p: { tabKey: string }) {
           </Show>
         </>
       )}</Show>
+      <Show when={history()}><ResponseHistory tabKey={p.tabKey} onClose={() => setHistory(false)} /></Show>
     </div>
   );
 }

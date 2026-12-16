@@ -179,7 +179,7 @@ pub async fn load_start(app: tauri::AppHandle, s: S<'_>, mut args: LoadArgs) -> 
         }
     }
     let name = args.name.clone().unwrap_or_else(|| format!("{} {}", args.request.method, args.request.name));
-    let settings = serde_json::json!({ "request": scrubbed(&args.request), "collectionId": args.collection_id, "envId": args.env_id, "config": args.config, "target": {"method": p.resolved.method, "url": p.resolved.url}, "auth": p.auth_label, "replayOf": args.replay_run_id });
+    let settings = serde_json::json!({ "request": scrubbed(&args.request), "collectionId": args.collection_id, "envId": args.env_id, "config": args.config, "target": {"method": p.resolved.method, "url": volley_core::secrets::mask(&p.resolved.url, &p.mask)}, "auth": p.auth_label, "replayOf": args.replay_run_id });
     {
         let db = inner.db.lock().unwrap();
         runs::create_run(&db.conn, &run_id, &name, now_ms(), &settings).map_err(err)?;

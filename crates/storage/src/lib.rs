@@ -2,5 +2,6 @@
 pub mod db;
 pub mod interchange;
 pub mod runs;
+pub mod workspace;
 
 pub use db::Db;

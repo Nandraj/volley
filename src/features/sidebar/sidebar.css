@@ -25,6 +25,7 @@
 .ctx-menu button.danger { color: var(--danger); }
 .ctx-menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 .kv-row.var { grid-template-columns: 22px 1fr 1.4fr 70px 26px; }
+.kv-row.var.vault { grid-template-columns: 22px 1fr 1.4fr 78px 26px; }
 .import-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
 .import-card.bad { border-color: var(--danger); }
 .hist-row { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 5px; cursor: pointer; width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; }

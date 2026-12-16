@@ -69,7 +69,11 @@ export interface ResponseView {
 export interface SendResult {
   response: ResponseView | null; error: string | null; errorKind: string | null;
   request: RequestInfo | null; missingVars: string[]; auth: string;
+  /** Row id in the stored response history, when this response was kept. */
+  storedId?: number | null;
 }
+export interface StoredMeta { id: number; ts: number; method: string | null; url: string | null; status: number | null; durationMs: number | null; size: number | null }
+export interface Shared { globals: Variable[]; vault: Variable[] }
 export interface LoginResult {
   ok: boolean; status: number | null; body: string; headers: [string, string][]; token: string | null;
   expiresInSecs: number | null; hasRefreshToken: boolean; error: string | null;

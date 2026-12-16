@@ -1,7 +1,8 @@
 import { createSignal, For, Show } from "solid-js";
 import { api } from "../../api";
 import { newBearer, newTokenEndpoint, uid } from "../../factories";
-import { activeEnvId, fail } from "../../store";
+import { activeEnvId, fail, refreshShared, shared, toast } from "../../store";
+import { promptDialog } from "../../ui";
 import type { Auth, AuthField, LoginResult, TokenEndpoint } from "../../types";
 import { prettyJson } from "../../lib/format";
 import { plain } from "../sidebar/persist";
@@ -59,6 +60,19 @@ export function AuthEditor(p: {
     catch (e) { fail(e, "Test login failed: "); }
     finally { setTesting(false); }
   };
+  const saveToVault = async (token: string) => {
+    const name = (await promptDialog("Save the token to the vault as", "auth_token", "Save"))?.trim();
+    if (!name) return;
+    try {
+      const cur = await api.getShared();
+      const hit = cur.vault.find((v) => v.key === name);
+      if (hit) { hit.value = token; hit.enabled = true; }
+      else cur.vault.push({ key: name, value: token, enabled: true, secret: true, secretRef: uid() });
+      await api.saveShared(cur);
+      await refreshShared();
+      toast(`Saved. Use it anywhere as {{vault:${name}}}`, "success");
+    } catch (e) { fail(e, "Could not save to the vault: "); }
+  };
   const tokenMasked = (t: string) => (t.length <= 8 ? "••••••••" : `${t.slice(0, 4)}••••••••${t.slice(-2)}`);
   return (
     <div class="col">
@@ -83,7 +97,15 @@ export function AuthEditor(p: {
             <div><div class="field-label">Header name</div><input style={{ width: "100%" }} value={b().header} placeholder="Authorization" onInput={(e) => bearer("header", e.currentTarget.value)} /></div>
             <div><div class="field-label">Prefix</div><input style={{ width: "100%" }} value={b().prefix} placeholder="Bearer " onInput={(e) => bearer("prefix", e.currentTarget.value)} /></div>
           </div>
-          <div class="muted">The token is stored in the OS keychain, not in the collection file.</div>
+          <div class="row">
+            <Show when={shared.vault.length}>
+              <select aria-label="Use a vault entry" value="" onChange={(e) => { const k = e.currentTarget.value; e.currentTarget.value = ""; if (k) p.mutate((a) => { if (a.type === "bearer") { a.token.value = `{{vault:${k}}}`; if (!a.token.secretRef) a.token.secretRef = uid(); } }); }}>
+                <option value="">Use a vault entry…</option>
+                <For each={shared.vault}>{(v) => <option value={v.key}>{v.key}</option>}</For>
+              </select>
+            </Show>
+            <span class="muted">The token is stored in the OS keychain, not in the collection file. To share one token across collections and environments, put it in the Vault and enter <span class="mono">{"{{vault:name}}"}</span>.</span>
+          </div>
         </div>
       )}</Show>
       <Show when={p.auth.type === "tokenEndpoint" ? p.auth : null}>{(t) => (
@@ -137,7 +159,8 @@ export function AuthEditor(p: {
               <Show when={r().error}><div class="callout error">{r().error}</div></Show>
               <Show when={r().token}>{(tok) => (
                 <div class="row"><span class="muted">Token</span><span class="mono selectable ellipsis">{reveal() ? tok() : tokenMasked(tok())}</span>
-                  <button class="btn small" onClick={() => setReveal(!reveal())}>{reveal() ? "Hide" : "Reveal"}</button></div>
+                  <button class="btn small" onClick={() => setReveal(!reveal())}>{reveal() ? "Hide" : "Reveal"}</button>
+                  <button class="btn small" onClick={() => void saveToVault(tok())} title="Keep this token in the vault so any request can use it as {{vault:name}}">Save to vault…</button></div>
               )}</Show>
               <div class="field-label">Response body</div>
               <pre class="raw selectable">{prettyJson(r().body) ?? r().body}</pre>

@@ -40,6 +40,12 @@ fn visit_auth(a: &mut Auth, f: &mut dyn FnMut(Slot)) {
         _ => {}
     }
 }
+pub fn visit_request(r: &mut Request, f: &mut dyn FnMut(Slot)) {
+    visit_auth(&mut r.auth, f);
+}
+pub fn visit_variables(v: &mut [Variable], f: &mut dyn FnMut(Slot)) {
+    visit_vars(v, f)
+}
 fn visit_vars(v: &mut [Variable], f: &mut dyn FnMut(Slot)) {
     for x in v.iter_mut().filter(|x| x.secret) {
         f(Slot { value: &mut x.value, secret_ref: &mut x.secret_ref })

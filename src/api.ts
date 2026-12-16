@@ -19,7 +19,18 @@ export const api = {
   setSetting: (key: string, value: string) => invoke<void>("set_setting", { key, value }),
   fileInfo: (paths: string[]) => invoke<T.FileStat[]>("file_info", { paths }),
 
-  sendRequest: (args: { request: T.Request; collectionId?: string | null; envId?: string | null; sendId: string; timeoutMs?: number }) =>
+  listSettings: (prefix: string) => invoke<Record<string, string>>("list_settings", { prefix }),
+  getShared: () => invoke<T.Shared>("get_shared"),
+  saveShared: (shared: T.Shared) => invoke<void>("save_shared", { shared }),
+  responseList: (requestId: string, limit?: number) => invoke<T.StoredMeta[]>("response_list", { requestId, limit }),
+  responseGet: (id: number) => invoke<T.SendResult | null>("response_get", { id }),
+  responseDelete: (id: number) => invoke<void>("response_delete", { id }),
+  responseClear: (requestId: string | null) => invoke<void>("response_clear", { requestId }),
+  responseStore: (requestId: string, result: T.SendResult) => invoke<number>("response_store", { requestId, result }),
+  tabsSave: (state: unknown) => invoke<void>("tabs_save", { state }),
+  tabsLoad: () => invoke<{ active: string | null; tabs: unknown[] } | null>("tabs_load"),
+
+  sendRequest: (args: { request: T.Request; collectionId?: string | null; envId?: string | null; sendId: string; timeoutMs?: number; keep?: boolean }) =>
     invoke<T.SendResult>("send_request", { args }),
   cancelSend: (sendId: string) => invoke<void>("cancel_send", { sendId }),
   saveResponse: (sendId: string, path: string) => invoke<number>("save_response", { sendId, path }),

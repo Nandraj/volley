@@ -1,9 +1,11 @@
 name: CI
 
+# Runs only when a version tag is pushed (or by hand from the Actions tab), not on every push.
 on:
   push:
-    branches: [main]
-  pull_request:
+    tags:
+      - "v*"
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
